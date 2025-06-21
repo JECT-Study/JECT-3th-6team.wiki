@@ -110,13 +110,17 @@
 ```json
 {
   "id": 1,
-  "name": "무신사 X 나이키 팝업스토어",
-  "images": [
+  "thumbnails": [
     "https://example.com/images/popup1.jpg",
     "https://example.com/images/popup2.jpg",
     "https://example.com/images/popup3.jpg"
   ],
   "dDay": 4,
+  "rating": {
+    "averageStar": 4.5,
+    "reviewCount": 128
+  },
+  "title": "무신사 X 나이키 팝업스토어",
   "searchTags": {
     "type": "체험형",
     "category": ["패션", "예술"]
@@ -129,20 +133,36 @@
     "x": 127.423084873712,
     "y": 37.0789561558879
   },
-  "rating": {
-    "averageStar": 4.5,
-    "reviewCount": 128
-  },
   "period": {
     "startDate": "2025-06-01",
     "endDate": "2025-06-25"
   },
   "brandStory": {
-    "imageUrl": "http://brand-story-image.com",
-    "description": "무신사와 나이키가 함께 기획한 이번 팝업은 젊은 스트리트 감성을 오프라인으로 구현한 특별한 공간입니다."
+    "imageUrls": [
+	    "http://brand-story-image.com",
+	    "http://brand-story-image.com",
+	    "http://brand-story-image.com",
+	    "http://brand-story-image.com",
+	    "http://brand-story-image.com"
+    ],
+    "sns": [
+	    {
+		    "icon" : "http://icon.com",
+		    "url" : "http://url.com"
+	    }
+    ]
   },
   "popupDetail": {
-    "description": "팝업에 대한 더 상세한 설명입니다. 방문 시 유의사항, 이벤트 정보 등이 포함될 수 있습니다."
+    "dayOfWeeks" : [
+	    {
+		    "dayOfWeek" : "MON",
+		    "value" : "11:00 ~ 23:00"
+	    }
+    ],
+    "descriptions" : [
+	    "설명 1",
+	    "설명 2"
+    ]
   }
 }
 
@@ -273,39 +293,42 @@
 
 사전 예약이 가능한 팝업 목록을 조회하는 API입니다. 예약 가능 여부에 대한 정책을 프론트엔드와 논의하여 확정해야 합니다.
 
-- **엔드포인트:** `GET /api/reservations/available-popups`
+- **엔드포인트:** `GET /api/popups/{popupId}/reservations/available-times`
 - **설명:** 현재 사전 예약이 가능한 팝업 목록을 제공합니다.
+- **요청 파라미터 (Query Parameters):**
+
+| 파라미터 | 타입 | 필수 여부 | 설명 | 예시 |
+| --- | --- | --- | --- | --- |
+| `date` | `String` | 필수 | 원하는 예약일 (YYYY-MM-DD) | `date="2024-09-26"` |
+| `peopleCount` | `Integer` | 필수 | 원하는 예약 인원 | `peopleCount=1` |
 - **응답 포맷 (Data 객체 내부):**
     - `팝업 리스트 조회` API의 응답 포맷과 유사하며, 예약 관련 추가 정보가 포함됩니다.
 
 ```json
-[
-  {
-    "id": 1,
-    "name": "사전 예약 가능한 팝업 A",
-    "period": {
-      "startDate": "2025-07-01",
-      "endDate": "2025-07-15"
+{
+  "times": [
+    {
+      "time": "11:00",
+      "value": true
     },
-    "reservationStatus": "AVAILABLE",
-    "reservationStartDatetime": "2025-06-25T10:00:00",
-    "reservationEndDatetime": "2025-06-30T18:00:00"
-  }
-  // ...
-]
-
+    {
+      "time": "12:00",
+      "value": false
+    }
+  ]
+}
 ```
 
 | 필드 | 타입 | 설명 |
 | --- | --- | --- |
-| `id` | `Number` | 팝업의 고유 식별자 |
-| `name` | `String` | 팝업 이름 |
-| `period` | `Object` | 팝업 운영 기간 |
-| `period.startDate` | `String` | 시작일 (YYYY-MM-DD) |
-| `period.endDate` | `String` | 종료일 (YYYY-MM-DD) |
-| `reservationStatus` | `String` | 현재 팝업의 예약 상태 (`AVAILABLE`, `CLOSED`, `FULL` 등) |
-| `reservationStartDatetime` | `String` | 예약 가능한 시작 일시 (ISO 8601 형식) |
-| `reservationEndDatetime` | `String` | 예약 가능한 종료 일시 (ISO 8601 형식) |
+| `times` | `Array` | 예약 가능한 시간 목록 |
+
+### `times` 배열 내부 객체 필드 설명
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `time` | `String` | 예약 가능한 시간 (HH:MM 형식) |
+| `value` | `Boolean` | 해당 시간에 예약 가능한지 여부 (`true`: 가능, `false`: 불가능) |
 
 ### **2. 예약 신청**
 
@@ -313,7 +336,7 @@
 
 팝업 사전 예약을 신청하는 API입니다.
 
-- **엔드포인트:** `POST /api/reservations/{popupId}`
+- **엔드포인트:** `POST /api/popups/{popupId}/reservations`
 - **설명:** 사용자가 팝업 예약을 신청합니다.
 - **인증:** **필요** (로그인된 사용자만 가능)
 - **경로 변수 (Path Variable):**
@@ -338,6 +361,82 @@
 | `numberOfPeople` | `Number` | 필수 | 예약 인원 수 | `2` |
 | `email` | `String` | 필수 | 예약자 이메일 주소 | `"honggildong@example.com"` |
 | `reservationDatetime` | `String` | 필수 | 예약 희망 일시 (ISO 8601) | `"2024-09-26T13:00:00"` |
+
+---
+
+### **3.** 사용자 팝업 예약/방문 내역 조회
+
+---
+
+현재 로그인한 사용자의 팝업 예약 및 방문 내역을 조회합니다. 커서 기반 페이징을 통해 데이터를 효율적으로 가져올 수 있습니다. 각 팝업 내역에는 예약 상태, 팝업 유형, 속한 카테고리 정보가 포함됩니다.
+
+- **엔드포인트**: `GET /api/users/popups/history`
+- **인증:** **필요** (로그인된 사용자만 가능)
+
+설명:
+
+**요청 파라미터 (Query Parameters)**:
+
+| **파라미터** | **타입** | **필수 여부** | **설명** | **예시** |
+| --- | --- | --- | --- | --- |
+| `size` | `Integer` | 선택 | 한 페이지에 조회할 항목 수 (기본값: 10) | `size=10` |
+| `cursor` | `String` | 선택 | 다음 페이지를 조회하기 위한 커서 값. 이전 응답의 `nextCursor` 값을 사용. | `cursor=` |
+
+**응답 포맷 (Data 객체 내부)**:
+
+```json
+{
+  "contents": [
+    {
+      "reservationId": 1,
+      "popupId": 1,
+      "popupTitle": "String",
+      "popupImageUrl": "String",
+      "reservationStatus": "Enum",
+      "popupType": "Enum",
+      "popupCategories": [
+        "String"
+      ],
+      "reviewWritten": "Boolean"
+    }
+  ],
+  "nextCursor": "String",
+  "hasNext": "Boolean"
+}
+```
+
+**응답 필드 설명 (최상위)**:
+
+| **필드** | **타입** | **설명** |
+| --- | --- | --- |
+| `contents` | `Array` | 조회된 팝업 예약/방문 내역 목록 |
+| `nextCursor` | `String` | 다음 페이지를 조회할 때 사용할 커서 값. 마지막 페이지일 경우 `null`. |
+| `hasNext` | `Boolean` | 다음 페이지가 존재하는지 여부. `true`이면 다음 페이지가 있음. |
+
+**`contents` 배열 내부 객체 필드 설명**:
+
+| **필드** | **타입** | **설명** |
+| --- | --- | --- |
+| `reservationId` | `Long` | 예약 ID |
+| `popupId` | `Long` | 팝업 ID |
+| `popupTitle` | `String` | 팝업 제목 (예: "오징어 게임: 더 익스피리언스 팝업") |
+| `popupImageUrl` | `String` | 팝업 대표 이미지 URL |
+| `reservationStatus` | `String` | 예약 상태 (예: `RESERVED` (예약중), `VISITED` (방문완료)) |
+| `popupType` | `String` | 팝업 유형 (예: (체험형),  (사전예약)) |
+| `popupCategories` | `Array` | 팝업이 속한 카테고리 목록 (예: `["엔터테인먼트", "드라마"]`) |
+| `reviewWritten` | `Boolean` | 해당 내역에 대해 리뷰를 작성했는지 여부 (`true`: 작성함, `false`: 작성 안 함) |
+
+**`reservationStatus` Enum 값**:
+
+- `RESERVED`: 예약중
+- `VISITED`: 방문완료
+- *(필요에 따라 추가 예정: `CANCELLED` (예약 취소), `NO_SHOW` (노쇼) 등)*
+
+**`popupType` Enum 값**:
+
+- `EXPERIENTIAL`: 체험형
+- `PRE_ORDER`: 사전예약
+- *(필요에 따라 추가 예정)*
 
 ---
 
@@ -374,7 +473,12 @@
 
 ## **인증 (Authentication)**
 
-> ⚠️Oauth 2.0 방식의 플로우 학습 후 관련 사항 정합니다.
+<aside>
+⚠️
+
+Oauth 2.0 방식의 플로우 학습 후 관련 사항 정합니다.
+
+</aside>
 
 ### **인증 방식**
 
