@@ -308,7 +308,7 @@
 
 ```json
 {
-  "name": "이윤채",
+  "name": "이윤재",
   "peopleCount": 3,
   "email": "lk3532@naver.com"
 }
@@ -316,7 +316,7 @@
 
 | 필드          | 타입      | 필수 여부 | 설명                 | 예시                 |
 | :------------ | :-------- | :-------- | :------------------- | :------------------- |
-| `name`        | `String`  | 필수      | 대기자 이름          | `"이윤채"`           |
+| `name`        | `String`  | 필수      | 대기자 이름          | `"이윤재"`           |
 | `peopleCount` | `Integer` | 필수      | 대기 인원수          | `3`                  |
 | `email`       | `String`  | 필수      | 대기자 연락 이메일 | `"lk3532@naver.com"` |
 
@@ -328,7 +328,7 @@
 {
   "waitingId": 123,
   "popupName": "젠틀몬스터 팝업",
-  "name": "이윤채",
+  "name": "이윤재",
   "peopleCount": 3,
   "email": "lk3532@naver.com",
   "waitingNumber": 7,
@@ -355,14 +355,14 @@
 로그인한 사용자의 모든 팝업 방문 및 대기 내역을 **무한 스크롤 방식**으로 조회하는 API입니다.
 
   - **엔드포인트:** `GET /api/me/visits`
-  - **설명:** 사용자의 방문/대기 내역을 커서 기반 페이지네이션으로 제공합니다. 첫 조회 이후에는 마지막으로 받은 데이터의 `visitId`를 다음 요청에 포함시켜야 합니다.
+  - **설명:** 사용자의 방문/대기 내역을 커서 기반 페이지네이션으로 제공합니다. 첫 조회 이후에는 마지막으로 받은 데이터의 `waitingId`를 다음 요청에 포함시켜야 합니다.
   - **인증:** **필요** (액세스 토큰 쿠키)
   - **요청 파라미터 (Query Parameters):**
 
 | 파라미터      | 타입    | 필수 여부 | 설명                                                                                             | 예시              |
 | :------------ | :------ | :-------- | :----------------------------------------------------------------------------------------------- | :---------------- |
 | `size`        | `Integer` | 선택      | 한 번에 조회할 항목 개수 (기본값: `10`)                                                          | `size=10`         |
-| `lastVisitId` | `Long`  | 선택      | 이전 조회 결과의 마지막 `visitId`. **첫 페이지 조회 시에는 이 파라미터를 포함하지 않습니다.** | `lastVisitId=120` |
+| `lastWaitingId` | `Long`  | 선택      | 이전 조회 결과의 마지막 `waitingId`. **첫 페이지 조회 시에는 이 파라미터를 포함하지 않습니다.** | `lastWaitingId=120` |
 | `status`      | `String`  | 선택      | 조회할 상태 (`RESERVED`, `COMPLETED`). 미지정 시 전체 내역 조회.                                  | `status=RESERVED` |
 
   - **응답 포맷 (Data 객체 내부):**
@@ -373,7 +373,7 @@
 {
   "content": [
     {
-      "visitId": 130,
+      "waitingId": 130,
       "popupId": 10,
       "popupName": "젠틀몬스터 팝업",
       "popupImageUrl": "https://example.com/images/gentle_monster.jpg",
@@ -386,7 +386,7 @@
       "status": "RESERVED"
     },
     {
-      "visitId": 125,
+      "waitingId": 125,
       "popupId": 15,
       "popupName": "서구 디자인 박람회",
       "popupImageUrl": "https://example.com/images/seogu_design.jpg",
@@ -400,17 +400,29 @@
     }
     // ... (size 만큼의 방문 내역 객체)
   ],
-  "lastVisitId": 121,
+  "lastWaitingId": 121,
   "hasNext": true
 }
 ```
 
 | 필드          | 타입      | 설명                                                                                             |
 | :------------ | :-------- | :----------------------------------------------------------------------------------------------- |
-| `content`     | `Array`   | 방문 내역 객체 목록                                                                              |
-| `lastVisitId` | `Number`  | 현재 페이지의 마지막 `visitId`. **다음 페이지를 요청할 때 이 값을 사용합니다.** |
+| `content`     | `Array`   | 방문 내역 객체(Waiting 객체) 목록                                                                              |
+| `lastWaitingId` | `Number`  | 현재 페이지의 마지막 `waitingId`. **다음 페이지를 요청할 때 이 값을 사용합니다.** |
 | `hasNext`     | `Boolean` | `true`이면 다음에 조회할 데이터가 더 있다는 의미, `false`이면 마지막 페이지라는 의미입니다. |
 
+#### Waiting 객체
+
+| 필드            | 타입     | 설명                                                                           |
+| :-------------- | :------- | :----------------------------------------------------------------------------- |
+| `waitingId`       | `Number` | 예약 내역의 고유 식별자                                                        |
+| `popupId`       | `Number` | 팝업의 고유 식별자                                                             |
+| `popupName`     | `String` | 팝업 이름                                                                      |
+| `popupImageUrl` | `String` | 팝업 대표 이미지 URL                                                           |
+| `location`      | `String` | 팝업 위치 (간략한 주소 형식, 예: "시, 구")                                     |
+| `rating`        | `Object` | 팝업 평점 정보 (`averageStar`, `reviewCount`)                                  |
+| `period`        | `String` | 팝업 운영 기간 (클라이언트 표시용 포맷)                                        |
+| `status`        | `String` | 현재 상태 (`RESERVED`: 예약/대기중, `COMPLETED`: 방문완료, `CANCELED`: 취소됨 등) |
 
 ## **이미지 (Image)**
 
