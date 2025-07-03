@@ -383,6 +383,7 @@
         "reviewCount": 25
       },
       "period": "6월 10일 ~ 6월 20일",
+      "waitingNumber": 7,
       "status": "RESERVED"
     },
     {
@@ -396,6 +397,7 @@
         "reviewCount": 25
       },
       "period": "6월 4일 ~ 6월 20일",
+      "waitingNumber": 7,
       "status": "COMPLETED"
     }
     // ... (size 만큼의 방문 내역 객체)
@@ -422,6 +424,7 @@
 | `location`      | `String` | 팝업 위치 (간략한 주소 형식, 예: "시, 구")                                     |
 | `rating`        | `Object` | 팝업 평점 정보 (`averageStar`, `reviewCount`)                                  |
 | `period`        | `String` | 팝업 운영 기간 (클라이언트 표시용 포맷)                                        |
+| `waitingNumber`              | `Number`         | 대기 순서                                         |
 | `status`        | `String` | 현재 상태 (`RESERVED`: 예약/대기중, `COMPLETED`: 방문완료, `CANCELED`: 취소됨 등) |
 
 ## **이미지 (Image)**
