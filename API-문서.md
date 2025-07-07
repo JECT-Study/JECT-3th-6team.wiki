@@ -92,7 +92,7 @@
 | `dDay` | `Number` | 팝업 종료까지 남은 일수 |
 | `imageUrl` | `String` | 팝업 대표 이미지 URL |
 
-### **2. 팝업 상세 조회**
+### ✅**2. 팝업 상세 조회**
 
 ---
 
@@ -155,7 +155,7 @@
   "popupDetail": {
     "dayOfWeeks" : [
 	    {
-		    "dayOfWeek" : "MON",
+		    "dayOfWeek" : "MONDAY",
 		    "value" : "11:00 ~ 23:00"
 	    }
     ],
