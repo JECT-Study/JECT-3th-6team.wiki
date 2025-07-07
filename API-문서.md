@@ -115,7 +115,7 @@
     "https://example.com/images/popup2.jpg",
     "https://example.com/images/popup3.jpg"
   ],
-  "dDay": 4,
+  "dDay": 4, // 0이면 마지막일, 음수면 종료.
   "rating": {
     "averageStar": 4.5,
     "reviewCount": 128
