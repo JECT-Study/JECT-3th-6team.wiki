@@ -332,7 +332,16 @@
   "peopleCount": 3,
   "email": "lk3532@naver.com",
   "waitingNumber": 7,
-  "registeredAt": "2025-06-26T16:00:00"
+  "registeredAt": "2025-06-26T16:00:00",
+  "location": {
+      "addressName": "경기도 성남시 분당구",
+      "region1depthName": "경기도",
+      "region2depthName": "성남시 분당구",
+      "region3depthName": "",
+      "longitude": 127.423084873712,
+      "latitude": 37.0789561558879
+    },
+   "popupImageUrl": "https://example.com/images/popup1.jpg"
 }
 ```
 
@@ -345,6 +354,14 @@
 | `email`         | `String` | 등록된 대기자 이메일                                       |
 | `waitingNumber` | `Number` | 발급된 대기 순번                                           |
 | `registeredAt`  | `String` | 대기 신청이 등록된 시간 (ISO 8601 형식)                    |
+| `location` | `Object` | 팝업 위치 정보 (팝업 리스트와 동일) |
+| `location.address_name` | `String` | 전체 주소명 |
+| `location.region_1depth_name` | `String` | 광역 시/도명 |
+| `location.region_2depth_name` | `String` | 시/군/구명 |
+| `location.region_3depth_name` | `String` | 읍/면/동명 (없을 경우 빈 문자열) |
+| `location.x` | `Number` | 경도 |
+| `location.y` | `Number` | 위도 |
+| `popupImageUrl` | `String` | 팝업 썸네일 |
 
 -----
 
