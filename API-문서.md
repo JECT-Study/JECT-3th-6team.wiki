@@ -360,7 +360,7 @@
 
 -----
 
-### ** 🚧(명세 수정 중) 2. 내 방문/예약 내역 조회 (무한 스크롤)**
+### 🚧 2. 내 방문/예약 내역 조회 (무한 스크롤)
 
 -----
 
@@ -385,37 +385,31 @@
 {
   "content": [
     {
-      "waitingId": 130,
-      "popupId": 10,
-      "popupName": "젠틀몬스터 팝업",
-      "popupImageUrl": "https://example.com/images/gentle_monster.jpg",
-      "location": "서울, 용산구",
-      "rating": {
-        "averageStar": 4.7,
-        "reviewCount": 25
-      },
-      "period": "6월 10일 ~ 6월 20일",
-      "waitingNumber": 7,
-      "status": "RESERVED"
-    },
-    {
-      "waitingId": 125,
-      "popupId": 15,
-      "popupName": "서구 디자인 박람회",
-      "popupImageUrl": "https://example.com/images/seogu_design.jpg",
-      "location": "인천, 서구",
-      "rating": {
-        "averageStar": 4.7,
-        "reviewCount": 25
-      },
-      "period": "6월 4일 ~ 6월 20일",
-      "waitingNumber": 7,
-      "status": "COMPLETED"
+      "waitingId": 1,
+      "waitingNumber": 1,
+      "status": "WAITING",
+      "name": "임수빈",
+      "peopleCount": 4,
+      "contactEmail": "robin980108@naver.com",
+      "popup": {
+        "popupId": 1,
+        "popupName": "무신사 X 나이키 팝업스토어",
+        "popupImageUrl": "https://example.com/images/popup1.jpg",
+        "location": {
+          "addressName": "경기도 성남시 분당구",
+          "region1depthName": "경기도",
+          "region2depthName": "성남시 분당구",
+          "region3depthName": "",
+          "longitude": 127.423084873712,
+          "latitude": 37.0789561558879
+        },
+        "dDay": -18,
+        "period": "2025-06-01 ~ 2025-06-25"
+      }
     }
-    // ... (size 만큼의 방문 내역 객체)
   ],
-  "lastWaitingId": 121,
-  "hasNext": true
+  "lastWaitingId": 1,
+  "hasNext": false
 }
 ```
 
@@ -430,45 +424,18 @@
 | 필드            | 타입     | 설명                                                                           |
 | :-------------- | :------- | :----------------------------------------------------------------------------- |
 | `waitingId`       | `Number` | 예약 내역의 고유 식별자                                                        |
-| `popupId`       | `Number` | 팝업의 고유 식별자                                                             |
-| `popupName`     | `String` | 팝업 이름                                                                      |
-| `popupImageUrl` | `String` | 팝업 대표 이미지 URL                                                           |
-| `location`      | `String` | 팝업 위치 (간략한 주소 형식, 예: "시, 구")                                     |
-| `rating`        | `Object` | 팝업 평점 정보 (`averageStar`, `reviewCount`)                                  |
-| `period`        | `String` | 팝업 운영 기간 (클라이언트 표시용 포맷)                                        |
 | `waitingNumber`              | `Number`         | 대기 순서                                         |
-| `status`        | `String` | 현재 상태 (`RESERVED`: 예약/대기중, `COMPLETED`: 방문완료, `CANCELED`: 취소됨 등) |
+| `status`        | `String` | 현재 상태 (`WAITING`: 예약/대기중, `VISITED`: 방문완료) |
+| `name`          | `String` | 대기자 이름                                         |
+| `peopleCount`       | `Number` | 대기자 일행 수                                                             |
+| `contactEmail`     | `String` | 알림 수신용 이메일                                                                     |
+| `popup.popupId`       | `Number` | 팝업의 고유 식별자                                                             |
+| `popup.popupName`     | `String` | 팝업 이름                                                                      |
+| `popup.popupImageUrl` | `String` | 팝업 대표 이미지 URL                                                           |
+| `popup.location`      | `Location` | 팝업 위치 정보 (팝업 리스트와 동일)                                   |
+|  `dDay`              | `Number` | 팝업 종료까지 남은 날짜. 음수면 종료된 상태 |
+| `period`        | `String` | 팝업 운영 기간 (클라이언트 표시용 포맷)                                        |
 
-## **이미지 (Image)**
-
-### **1. 이미지 업로드**
-
----
-
-이미지를 서버에 업로드하고 URL을 반환받는 API입니다.
-
-- **엔드포인트:** `POST /api/images/upload`
-- **설명:** 클라이언트에서 이미지를 서버로 전송하면, 서버는 이미지를 저장하고 해당 이미지에 접근할 수 있는 URL을 반환합니다. 이 URL은 팝업이나 리뷰 등에서 사용될 수 있습니다.
-- **인증:** **필요** (로그인된 사용자 또는 특정 권한이 있는 사용자만 가능)
-- **요청 바디 (Request Body):** `multipart/form-data` 형식으로 이미지 파일 전송.
-
-| 필드 | 타입 | 필수 여부 | 설명 | 예시 |
-| --- | --- | --- | --- | --- |
-| `file` | `File` | 필수 | 업로드할 이미지 파일 | (파일 데이터) |
-- **응답 포맷 (Data 객체 내부):**
-
-```json
-{
-  "imageUrl": "https://example.com/uploaded/image/path/image_name.jpg"
-}
-
-```
-
-| 필드 | 타입 | 설명 |
-| --- | --- | --- |
-| `imageUrl` | `String` | 업로드된 이미지의 접근 가능한 URL |
-
----
 
 ## **인증 (Authentication)**
 
