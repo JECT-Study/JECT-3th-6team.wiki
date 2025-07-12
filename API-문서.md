@@ -116,10 +116,6 @@
     "https://example.com/images/popup3.jpg"
   ],
   "dDay": 4, // 0이면 마지막일, 음수면 종료.
-  "rating": {
-    "averageStar": 4.5,
-    "reviewCount": 128
-  },
   "title": "무신사 X 나이키 팝업스토어",
   "searchTags": {
     "type": "체험형",
@@ -163,7 +159,8 @@
 	    "설명 1",
 	    "설명 2"
     ]
-  }
+  },
+  "status": "WAITING"
 }
 
 ```
@@ -184,9 +181,6 @@
 | `location.region_3depth_name` | `String` | 읍/면/동명 (없을 경우 빈 문자열) |
 | `location.x` | `Number` | 경도 |
 | `location.y` | `Number` | 위도 |
-| `rating` | `Object` | 팝업 평점 정보 (팝업 리스트와 동일) |
-| `rating.averageStar` | `Number` | 평균 별점 (소수 첫째 자리까지, 둘째 자리에서 반올림) |
-| `rating.reviewCount` | `Number` | 리뷰 개수 |
 | `period` | `Object` | 팝업 운영 기간 (팝업 리스트와 동일) |
 | `period.startDate` | `String` | 시작일 (YYYY-MM-DD) |
 | `period.endDate` | `String` | 종료일 (YYYY-MM-DD) |
@@ -195,6 +189,7 @@
 | `brandStory.description` | `String` | 브랜드 스토리 설명 (HTML 형식으로 제공될 수 있음) |
 | `popupDetail` | `Object` | 팝업 상세 설명 |
 | `popupDetail.description` | `String` | 팝업 상세 내용 (HTML 형식으로 제공될 수 있음) |
+| `status` | `String` | 사용자의 예약 상태 (비로그인 포함하여 항상 포함)<br>`NONE`, `WAITING`, `VISITED` 중 하나 |
 
 ---
 
