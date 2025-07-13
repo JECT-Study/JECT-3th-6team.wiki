@@ -564,3 +564,80 @@ Oauth 2.0 방식의 플로우 학습 후 관련 사항 정합니다.
 | `reason` | `String` | 필수 | 탈퇴 사유 (사전 정의된 선택지) | `"개인 정보 유출 우려"` |
 | `detail` | `String` | 선택 | 상세 탈퇴 사유 (자유 입력) | `"최근 개인 정보 유출 사례가 많아 불안합니다."` |
 - **응답 포맷:** `message`에 성공 메시지를 담고 `data`는 비어있습니다.
+
+## **알림 (Notification)**
+
+### **1. 알림 내역 조회**
+
+---
+
+로그인한 사용자의 알림 내역을 무한 스크롤 방식으로 조회하는 API입니다.
+
+-   **엔드포인트:** `GET /api/notifications`
+-   **설명:** 사용자의 알림 내역을 커서 기반 페이지네이션으로 제공합니다. 읽음 상태(`READ`), 읽지 않음 상태(`UNREAD`), 또는 전체(`ALL`)로 필터링할 수 있습니다.
+-   **인증:** **필요** (액세스 토큰 쿠키)
+-   **요청 파라미터 (Query Parameters):**
+
+| 파라미터             | 타입      | 필수 여부 | 설명                                                                                             | 예시                   |
+| -------------------- | --------- | --------- | ------------------------------------------------------------------------------------------------ | ---------------------- |
+| `size`               | `Integer` | 선택      | 한 번에 조회할 항목 개수 (기본값: `20`, 최대값: `100`)                                                          | `size=20`              |
+| `lastNotificationId` | `Long`    | 선택      | 이전 조회 결과의 마지막 `notificationId`. **첫 페이지 조회 시에는 이 파라미터를 포함하지 않습니다.** | `lastNotificationId=120` |
+| `readStatus`         | `String`  | 선택      | 조회할 알림 상태 (`READ`: 읽음, `UNREAD`: 읽지 않음, `ALL`: 전체). 미지정 시 `ALL`로 동작합니다.   | `readStatus=UNREAD`    |
+| `sort`               | `String` | 선택      | 정렬 기준 : UNREAD_FIRST(안읽음 우선 이후 생성 시간 내림 차순), TIME_DESC(생성 시간 내림 차순)                                                       | `sort=UNREAD_FIRST`              |
+
+-   **응답 포맷 (Data 객체 내부):**
+
+```json
+{
+  "content": [
+    {
+      "notificationId": 101,
+      "notificationCode": "REVIEW_REQUEST",
+      "message": "오늘 '무신사 X 나이키 팝업스토어' 방문은 어떠셨나요? 간단한 리뷰만 남겨주셔도 큰 힘이 됩니다 :)",
+      "createdAt": "2025-06-28T15:00:00",
+      "isRead": false,
+      "relatedResource": {
+        "type": "POPUP",
+        "id": 42
+      }
+    },
+    {
+      "notificationId": 100,
+      "notificationCode": "ENTER_NOW",
+      "message": "지금 매장으로 입장 부탁드립니다. 즐거운 시간 보내세요!",
+      "createdAt": "2025-06-28T13:00:00",
+      "isRead": true,
+      "relatedResource": {
+        "type": "WAITING",
+        "id": 123
+      }
+    },
+    {
+      "notificationId": 99,
+      "notificationCode": "ENTER_3TEAMS_BEFORE",
+      "message": "앞으로 3팀 남았습니다! 순서가 다가오니 매장 근처에서 대기해주세요!",
+      "createdAt": "2025-06-28T12:50:00",
+      "isRead": true,
+      "relatedResource": {
+        "type": "MY_VISIT_HISTORY",
+        "id": null
+      }
+    }
+  ],
+  "lastNotificationId": 99,
+  "hasNext": true
+}
+```
+
+-   **`content` 배열 내부 알림 객체:**
+
+| 필드               | 타입     | 설명                                                                        |
+| ------------------ | -------- | --------------------------------------------------------------------------- |
+| `notificationId`   | `Number` | 알림의 고유 식별자                                                          |
+| `notificationCode` | `String` | 알림 종류를 식별하는 코드 (`WAITING_CONFIRMED`, `REVIEW_REQUEST` 등)        |
+| `message`          | `String` | 알림 메시지 내용                                                            |
+| `createdAt`        | `String` | 알림 생성 시각 (ISO 8601 형식)                                              |
+| `isRead`           | `Boolean`  | 알림 읽음 상태 (`true`: 읽음, `false`: 안 읽음)                             |
+| `relatedResource`  | `Object` | 알림과 관련된 리소스 정보. 프론트엔드는 이 정보를 조합하여 이동 경로를 생성합니다. |
+| `relatedResource.type` | `String` | 리소스의 종류 (예: `POPUP`, `WAITING`, `MY_VISIT_HISTORY`) 참고 : [알림 정책 문서](https://www.notion.so/22d62a893ac580a392f3dbe25ba876a0?source=copy_link#af7762298357422d8c44d183da91845b) |
+| `relatedResource.id` | `Number` | 리소스의 고유 식별자. `id`가 필요 없는 경우 `null`일 수 있습니다. (예: 내 방문 내역 목록) |
