@@ -58,10 +58,6 @@
       "x": 127.423084873712,
       "y": 37.0789561558879
     },
-    "rating": {
-      "averageStar": 4.5,
-      "reviewCount": 128
-    },
     "period": {
       "startDate": "2025-06-01",
       "endDate": "2025-06-30"
@@ -85,9 +81,6 @@
 | `location.region_3depth_name` | `String` | 읍/면/동명 (없을 경우 빈 문자열) |
 | `location.x` | `Number` | 경도 |
 | `location.y` | `Number` | 위도 |
-| `rating` | `Object` | 팝업 평점 정보 |
-| `rating.averageStar` | `Number` | 평균 별점 (소수 첫째 자리까지, 둘째 자리에서 반올림) |
-| `rating.reviewCount` | `Number` | 리뷰 개수 |
 | `period` | `Object` | 팝업 운영 기간 |
 | `period.startDate` | `String` | 시작일 (YYYY-MM-DD) |
 | `period.endDate` | `String` | 종료일 (YYYY-MM-DD) |
