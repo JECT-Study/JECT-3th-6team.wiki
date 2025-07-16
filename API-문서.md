@@ -22,70 +22,78 @@
 
 ## **팝업 (Popup)**
 
-### **1. 팝업 리스트 조회 (검색 및 필터링 포함)**
+### ✅ 1. 팝업 리스트 조회 (단건 조회 및 필터링 포함)
 
 ---
 
-팝업 리스트를 조회하고, 다양한 검색 조건으로 필터링할 수 있는 API입니다.
+커서 기반 무한 스크롤 방식으로 팝업 목록을 조회하는 API입니다.
 
-- **엔드포인트:** `GET /api/popups`
-- **설명:** 팝업 목록을 페이지네이션 및 다양한 필터링 조건과 함께 제공합니다. 검색 조건은 쿼리 파라미터로 전달됩니다.
-- **요청 파라미터 (Query Parameters):**
+* **엔드포인트:** `GET /api/popups`
+* **설명:** `popupId` 단건 조회 또는 필터링 조건에 따라 커서 기반으로 팝업 리스트를 조회합니다.
+* **요청 파라미터 (Query Parameters):**
 
-| 파라미터 | 타입 | 필수 여부 | 설명 | 예시 |
-| --- | --- | --- | --- | --- |
-| `popupId`| `Integer` | 선택 | 조회할 팝업 식별자. 다른 모든 조건을 무시하고 조회한다.  | `popupId=12`|
-| `keyword`| `String` | 선택 | 팝업 키워드 검색. page, size 을 제외한 다른 조건은 무시하고 조회한다.  | `keyword=아디다스`|
-| `page` | `Integer` | 선택 | 요청할 페이지 번호 (기본값: `1`) | `page=1` |
-| `size` | `Integer` | 선택 | 한 페이지당 팝업 개수 (기본값: `10`) | `size=20` |
-| `type` | `String` | 선택 | 팝업 유형 (예: `"체험형"`, `"전시형"`) | `type=체험형` |
-| `category` | `String` | 선택 | 팝업 카테고리 (복수 선택 시 콤마로 구분, 예: `"패션,예술"`) | `category=패션,예술` |
-| `startDate` | `String` | 선택 | 검색 시작 기간 (YYYY-MM-DD). `endDate`와 함께 사용해야 합니다. | `startDate=2025-06-01` |
-| `endDate` | `String` | 선택 | 검색 종료 기간 (YYYY-MM-DD). `startDate`와 함께 사용해야 합니다. | `endDate=2025-06-30` |
-| `region1DepthName` | `String` | 선택 | 지역 대분류명 (광역 시/도명, 예: `"경기도"`, `"서울"`). 복수 선택 시 콤마로 구분합니다. | `region1DepthName=경기도,서울` |
-- **응답 포맷 (Data 객체 내부):**
+| 파라미터               | 타입              | 필수 여부 | 설명                                                | 예시                        |
+| ------------------ | --------------- | ----- | ------------------------------------------------- | ------------------------- |
+| `popupId`          | `Long`          | 선택    | 특정 팝업 단건 조회 (다른 조건 무시)                            | `popupId=1`               |
+| `size`             | `Integer`       | 선택    | 한 번에 조회할 항목 개수 (기본값: 10)                          | `size=10`                 |
+| `type`             | `Array[String]` | 선택    | 팝업 유형 리스트 (`"체험형"`, `"전시형"`, `"판매형"` 중 최대 3개)     | `type=체험형&type=전시형`       |
+| `category`         | `Array[String]` | 선택    | 팝업 카테고리 리스트 (최대 3개)                               | `category=패션&category=예술` |
+| `startDate`        | `String`        | 선택    | 검색 시작일 (YYYY-MM-DD)                               | `startDate=2025-07-01`    |
+| `endDate`          | `String`        | 선택    | 검색 종료일 (YYYY-MM-DD)                               | `endDate=2025-07-31`      |
+| `region1DepthName` | `String`        | 선택    | 지역 대분류 (예: `"서울"`, `"경기도"`). `"전국"` 입력 시 필터링하지 않음 | `region1DepthName=서울`     |
+| `lastPopupId`      | `Long`          | 선택    | 이전 페이지의 마지막 팝업 ID (커서 기반 페이징용)                    | `lastPopupId=17`          |
+
+* **응답 포맷 (Data 객체 내부):**
 
 ```json
-[
-  {
-    "id": 1,
-    "name": "달콤커피 팝업스토어",
-    "location": {
-      "address_name": "경기도 성남시 분당구",
-      "region_1depth_name": "경기도",
-      "region_2depth_name": "성남시 분당구",
-      "region_3depth_name": "",
-      "x": 127.423084873712,
-      "y": 37.0789561558879
-    },
-    "period": {
-      "startDate": "2025-06-01",
-      "endDate": "2025-06-30"
-    },
-    "dDay": 4,
-    "imageUrl": "http://aaaa.com"
-  },
-  // ... (다른 팝업 객체)
-]
-
+{
+  "content": [
+    {
+      "popupId": 1,
+      "popupName": "무신사 X 나이키 팝업스토어",
+      "popupImageUrl": "https://example.com/images/popup1.jpg",
+      "location": {
+        "addressName": "경기도 성남시 분당구",
+        "region1depthName": "경기도",
+        "region2depthName": "성남시 분당구",
+        "region3depthName": "",
+        "longitude": 127.423084873712,
+        "latitude": 37.0789561558879
+      },
+      "dDay": 5,
+      "period": "2025.07.01 ~ 2025.07.15"
+    }
+  ],
+  "lastPopupId": 1,
+  "hasNext": true
+}
 ```
 
-| 필드 | 타입 | 설명 |
-| --- | --- | --- |
-| `id` | `Number` | 팝업의 고유 식별자 |
-| `name` | `String` | 팝업 이름 |
-| `location` | `Object` | 팝업 위치 정보 |
-| `location.address_name` | `String` | 전체 주소명 |
-| `location.region_1depth_name` | `String` | 광역 시/도명 |
-| `location.region_2depth_name` | `String` | 시/군/구명 |
-| `location.region_3depth_name` | `String` | 읍/면/동명 (없을 경우 빈 문자열) |
-| `location.x` | `Number` | 경도 |
-| `location.y` | `Number` | 위도 |
-| `period` | `Object` | 팝업 운영 기간 |
-| `period.startDate` | `String` | 시작일 (YYYY-MM-DD) |
-| `period.endDate` | `String` | 종료일 (YYYY-MM-DD) |
-| `dDay` | `Number` | 팝업 종료까지 남은 일수 |
-| `imageUrl` | `String` | 팝업 대표 이미지 URL |
+#### ✅ 응답 필드 설명
+
+| 필드            | 타입        | 설명                                 |
+| ------------- | --------- | ---------------------------------- |
+| `content`     | `Array`   | 팝업 요약 정보 리스트                       |
+| `lastPopupId` | `Number`  | 현재 페이지의 마지막 팝업 ID (다음 요청 시 커서로 사용) |
+| `hasNext`     | `Boolean` | 다음 페이지 존재 여부                       |
+
+#### content\[] 내 팝업 객체
+
+| 필드                          | 타입       | 설명                                   |
+| --------------------------- | -------- | ------------------------------------ |
+| `popupId`                   | `Number` | 팝업 ID                                |
+| `popupName`                 | `String` | 팝업 이름                                |
+| `popupImageUrl`             | `String` | 팝업 대표 이미지                            |
+| `location`                  | `Object` | 팝업 위치 정보                             |
+| `location.addressName`      | `String` | 전체 주소명                               |
+| `location.region1depthName` | `String` | 광역 시/도                               |
+| `location.region2depthName` | `String` | 시/군/구                                |
+| `location.region3depthName` | `String` | 읍/면/동 (없을 경우 빈 문자열)                  |
+| `location.longitude`        | `Number` | 경도                                   |
+| `location.latitude`         | `Number` | 위도                                   |
+| `dDay`                      | `Number` | 팝업 종료까지 남은 일수. 0이면 마지막날, 음수면 종료      |
+| `period`                    | `String` | 운영 기간 (`YYYY.MM.DD ~ YYYY.MM.DD` 형식) |
+
 
 ### 2.**팝업 리스트 조회 (지도)**
 
