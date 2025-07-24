@@ -241,93 +241,6 @@ content\[] 내 팝업 객체
 
 ---
 
-## **리뷰 (Review)**
-
-### **1. 팝업 리뷰 조회**
-
----
-
-특정 팝업에 대한 리뷰 목록을 조회하는 API입니다.
-
-- **엔드포인트:** `GET /api/popups/{popupId}/reviews`
-- **설명:** `popupId`에 해당하는 팝업의 리뷰 목록을 페이지네이션과 함께 제공합니다.
-- **경로 변수 (Path Variable):**
-
-| 파라미터 | 타입 | 필수 여부 | 설명 | 예시 |
-| --- | --- | --- | --- | --- |
-| `popupId` | `Number` | 필수 | 리뷰를 조회할 팝업의 고유 식별자 | `1` |
-- **요청 파라미터 (Query Parameters):**
-
-| 파라미터 | 타입 | 필수 여부 | 설명 | 예시 |
-| --- | --- | --- | --- | --- |
-| `page` | `Integer` | 선택 | 요청할 페이지 번호 (기본값: `1`) | `page=1` |
-| `size` | `Integer` | 선택 | 한 페이지당 리뷰 개수 (기본값: `10`) | `size=10` |
-- **응답 포맷 (Data 객체 내부):**
-
-```json
-[
-  {
-    "id": 101,
-    "profileImage": "<https://example.com/profiles/user123.jpg>",
-    "nickname": "popup_lover88",
-    "rating": 4.5,
-    "date": "2025-06-14",
-    "imageUrls": [
-      "https://example.com/reviews/review_img1.jpg",
-      "https://example.com/reviews/review_img2.jpg"
-    ],
-    "content": "공간 구성이 정말 인상적이었어요! 특히 포토존이 예뻐서 사진을 많이 찍었어요. 다만 사람이 많아 조금 정신 없었던 점은 아쉬웠습니다."
-  },
-  // ... (다른 리뷰 객체)
-]
-
-```
-
-| 필드 | 타입 | 설명 |
-| --- | --- | --- |
-| `id` | `Number` | 리뷰의 고유 식별자 |
-| `profileImage` | `String` | 리뷰 작성자 프로필 이미지 URL |
-| `nickname` | `String` | 리뷰 작성자 닉네임 |
-| `rating` | `Number` | 리뷰 평점 |
-| `date` | `String` | 리뷰 작성일 (YYYY-MM-DD) |
-| `images` | `Array of String` | 리뷰에 첨부된 이미지 URL 목록 |
-| `content` | `String` | 리뷰 내용 |
-
-### **2. 리뷰 작성**
-
----
-
-특정 팝업에 대한 리뷰를 작성하는 API입니다.
-
-- **엔드포인트:** `POST /api/popups/{popupId}/reviews`
-- **설명:** `popupId`에 해당하는 팝업에 새로운 리뷰를 작성합니다.
-- **인증:** **필요** (로그인된 사용자만 가능)
-- **경로 변수 (Path Variable):**
-
-| 파라미터 | 타입 | 필수 여부 | 설명 | 예시 |
-| --- | --- | --- | --- | --- |
-| `popupId` | `Number` | 필수 | 리뷰를 작성할 팝업의 고유 식별자 | `1` |
-- **요청 바디 (Request Body):**
-
-```tsx
-{
-  "rating": 4.5,
-  "imageUrls": [
-    "https://example.com/reviews/review_img1.jpg",
-    "https://example.com/reviews/review_img2.jpg"
-  ],
-  "content": "공간 구성이 정말 인상적이었어요! 특히 포토존이 예뻐서 사진을 많이 찍었어요. 다만 사람이 많아 조금 정신 없었던 점은 아쉬웠습니다."
-}
-```
-
-| 필드 | 타입 | 필수 여부 | 설명 | 예시 |
-| --- | --- | --- | --- | --- |
-| `rating` | `Number` | 필수 | 리뷰 평점 (1.0 ~ 5.0) | `4.0` |
-| `images` | `Array of String` | 선택 | 리뷰에 첨부할 이미지 URL 목록 (별도 이미지 업로드 API 통해 URL 획득) | `["<https://example.com/uploaded/image/review1.jpg>"]` |
-| `content` | `String` | 필수 | 리뷰 내용 | `"정말 좋았어요!"` |
-
----
-
 ## **현장 대기 (On-site Waiting)**
 
 ### **✅ 1. 현장 대기 신청**
@@ -433,12 +346,12 @@ content\[] 내 팝업 객체
 {
   "content": [
     {
-      "waitingId": 1,
+      "waitingId": 100,
       "waitingNumber": 1,
       "status": "WAITING",
-      "name": "임수빈",
-      "peopleCount": 4,
-      "contactEmail": "robin980108@naver.com",
+      "name": "김테스트",
+      "peopleCount": 2,
+      "contactEmail": "test@test.com",
       "popup": {
         "popupId": 1,
         "popupName": "무신사 X 나이키 팝업스토어",
@@ -451,12 +364,37 @@ content\[] 내 팝업 객체
           "longitude": 127.423084873712,
           "latitude": 37.0789561558879
         },
-        "dDay": -18,
+        "dDay": -29,
         "period": "2025-06-01 ~ 2025-06-25"
-      }
+      },
+      "registeredAt": "2025-06-28T10:00:00"
+    },
+    {
+      "waitingId": 102,
+      "waitingNumber": 3,
+      "status": "VISITED",
+      "name": "박테스트",
+      "peopleCount": 3,
+      "contactEmail": "test@test.com",
+      "popup": {
+        "popupId": 1,
+        "popupName": "무신사 X 나이키 팝업스토어",
+        "popupImageUrl": "https://example.com/images/popup1.jpg",
+        "location": {
+          "addressName": "경기도 성남시 분당구",
+          "region1depthName": "경기도",
+          "region2depthName": "성남시 분당구",
+          "region3depthName": "",
+          "longitude": 127.423084873712,
+          "latitude": 37.0789561558879
+        },
+        "dDay": -29,
+        "period": "2025-06-01 ~ 2025-06-25"
+      },
+      "registeredAt": "2025-06-28T09:00:00"
     }
   ],
-  "lastWaitingId": 1,
+  "lastWaitingId": 102,
   "hasNext": false
 }
 ```
@@ -481,8 +419,9 @@ content\[] 내 팝업 객체
 | `popup.popupName`     | `String` | 팝업 이름                                                                      |
 | `popup.popupImageUrl` | `String` | 팝업 대표 이미지 URL                                                           |
 | `popup.location`      | `Location` | 팝업 위치 정보 (팝업 리스트와 동일)                                   |
-|  `dDay`              | `Number` | 팝업 종료까지 남은 날짜. 음수면 종료된 상태 |
-| `period`        | `String` | 팝업 운영 기간 (클라이언트 표시용 포맷)                                        |
+| `popup.dDay`              | `Number` | 팝업 종료까지 남은 날짜. 음수면 종료된 상태 |
+| `popup.period`        | `String` | 팝업 운영 기간 (클라이언트 표시용 포맷)                                        |
+| `registeredAt`  | `String` | 대기 신청이 등록된 시간 (ISO 8601 형식)                    |
 
 
 ## **인증 (Authentication)**
