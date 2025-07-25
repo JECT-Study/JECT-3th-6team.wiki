@@ -427,58 +427,58 @@ content\[] 내 팝업 객체
 | `registeredAt`  | `String` | 대기 신청이 등록된 시간 (ISO 8601 형식)                    |
 
 
-## **인증 (Authentication)**
+## 인증 (Authentication) 
 
-<aside>
-⚠️
+### 인증 방식 개요
 
-Oauth 2.0 방식의 플로우 학습 후 관련 사항 정합니다.
-
-</aside>
-
-### **인증 방식**
+* **인증 수단:** OAuth 2.0 (현재 Kakao 로그인만 지원)
+* **토큰 전달:** 로그인 성공 시 백엔드는 `accessToken`을 **HttpOnly + Secure 쿠키**로 발급합니다.
+* **인증 처리:** 클라이언트는 이후 API 요청 시 자동으로 해당 쿠키를 포함하고, 서버는 JWT로 사용자를 인증합니다.
 
 ---
 
-- **로그인 성공 시:** 백엔드는 **HTTP Only + Secure** 속성을 가진 **쿠키**를 통해 프론트엔드에 세션 ID 또는 인증 토큰을 전달합니다. 이를 통해 XSS 공격으로부터 토큰을 보호하고, HTTPS 연결 시에만 전송되도록 합니다.
-- **인증 필요 API:** 프론트엔드는 인증이 필요한 API 요청 시, 자동으로 해당 **쿠키**를 포함하여 백엔드로 전송합니다. 백엔드는 이 쿠키를 통해 사용자를 인증합니다.
+### ✅ 1. OAuth 로그인 
 
-### **1. 로그인**
+* **진입점:** 클라이언트는 아래 URL로 리디렉션해 인증을 시작합니다.
+
+  ```
+  https://kauth.kakao.com/oauth/authorize?client_id={REST_API_KEY}&redirect_uri={REDIRECT_URI}&response_type=code&state={frontend_redirect_path}
+  ```
+
+* **콜백 엔드포인트:**
+
+  * `GET /oauth/kakao/callback`
+  * 카카오 인증 서버에서 인가 코드 (`code`)를 전달받아 JWT 토큰 발급 및 로그인 처리.
+
+* **성공 시 동작:**
+
+  * 서버는 JWT `accessToken`을 **Secure + HttpOnly 쿠키**로 발급.
+  * 클라이언트를 원래 페이지(`state` 파라미터 기반)로 리디렉션.
+
+* **실패 시 동작:**
+
+  * 프론트엔드 로그인 실패 페이지로 리디렉션:
+
+    ```
+    /login/fail?reason={token_exchange_failed | server_error}
+    ```
 
 ---
 
-사용자 로그인을 처리하는 API입니다.
+### API 인증 흐름
 
-- **엔드포인트:** `POST /api/auth/login`
-- **설명:** 사용자 자격 증명(아이디, 비밀번호 등)을 받아 인증하고, 성공 시 인증 쿠키를 발행합니다.
-- **요청 바디 (Request Body):**
+* 인증이 필요한 API 요청 시, 클라이언트는 Access Token이 담긴 쿠키를 자동으로 전송합니다.
+* 서버는 쿠키의 JWT를 검증하여 인증 여부를 판단합니다.
+* 인증 실패 시 `401 Unauthorized` 응답이 반환됩니다.
+* 인증에 성공하면, Spring Security의 `SecurityContext`에 `UserPrincipal`이 주입되어 컨트롤러에서 사용자 정보를 사용할 수 있습니다.
 
-```json
-{
-	"email": "test@test.com",
-	"password": "password"
-}
-```
-
-| 필드 | 타입 | 필수 여부 | 설명 | 예시 |
-| --- | --- | --- | --- | --- |
-| `email` | `String` | 필수 | 사용자 이메일 | `"user123"` |
-| `password` | `String` | 필수 | 사용자 비밀번호 | `"password123"` |
-- **응답 포맷 (Data 객체 내부):**
-    - 로그인 성공 시: `message`에 성공 메시지를 담고 `data`는 비어있거나 사용자 정보를 포함할 수 있습니다.
-
-```json
-{
-  "message": "로그인에 성공했습니다.",
-  "data": null
+```java
+@GetMapping("/me")
+public ApiResponse<MeResponse> getMe(@AuthenticationPrincipal UserPrincipal principal) {
+    // principal.getId(), principal.getEmail() 등으로 사용자 정보 접근 가능
 }
 
 ```
-
-| 필드 | 타입 | 설명 |
-| --- | --- | --- |
-| `message` | `String` | 로그인 성공 메시지 |
-| `data` | `Object` | null |
 
 ### **2. 로그아웃**
 
