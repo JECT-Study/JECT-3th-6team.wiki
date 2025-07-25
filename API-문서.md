@@ -437,6 +437,24 @@ content\[] 내 팝업 객체
 
 ---
 
+
+
+### ✅ API 인증 흐름
+
+* 인증이 필요한 API 요청 시, 클라이언트는 Access Token이 담긴 쿠키를 자동으로 전송합니다.
+* 서버는 쿠키의 JWT를 검증하여 인증 여부를 판단합니다.
+* 인증 실패 시 `401 Unauthorized` 응답이 반환됩니다.
+* 인증에 성공하면, Spring Security의 `SecurityContext`에 `UserPrincipal`이 주입되어 컨트롤러에서 사용자 정보를 사용할 수 있습니다.
+
+```java
+@GetMapping("/me")
+public ApiResponse<MeResponse> getMe(@AuthenticationPrincipal UserPrincipal principal) {
+    // principal.getId(), principal.getEmail() 등으로 사용자 정보 접근 가능
+}
+
+```
+
+---
 ### ✅ 1. OAuth 로그인 
 
 * **진입점:** 클라이언트는 아래 URL로 리디렉션해 인증을 시작합니다.
@@ -462,23 +480,6 @@ content\[] 내 팝업 객체
     ```
     /login/fail?reason={token_exchange_failed | server_error}
     ```
-
----
-
-### ✅ API 인증 흐름
-
-* 인증이 필요한 API 요청 시, 클라이언트는 Access Token이 담긴 쿠키를 자동으로 전송합니다.
-* 서버는 쿠키의 JWT를 검증하여 인증 여부를 판단합니다.
-* 인증 실패 시 `401 Unauthorized` 응답이 반환됩니다.
-* 인증에 성공하면, Spring Security의 `SecurityContext`에 `UserPrincipal`이 주입되어 컨트롤러에서 사용자 정보를 사용할 수 있습니다.
-
-```java
-@GetMapping("/me")
-public ApiResponse<MeResponse> getMe(@AuthenticationPrincipal UserPrincipal principal) {
-    // principal.getId(), principal.getEmail() 등으로 사용자 정보 접근 가능
-}
-
-```
 
 ### **2. 로그아웃**
 
