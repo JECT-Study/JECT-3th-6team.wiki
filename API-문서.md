@@ -61,6 +61,10 @@
         "longitude": 127.423084873712,
         "latitude": 37.0789561558879
       },
+      "searchTags": {
+          "type": "체험형",
+          "category": ["패션", "예술"]
+      },
       "dDay": 5,
       "period": "2025.07.01 ~ 2025.07.15"
     }
@@ -367,6 +371,10 @@ content\[] 내 팝업 객체
           "longitude": 127.423084873712,
           "latitude": 37.0789561558879
         },
+        "searchTags": {
+           "type": "체험형",
+           "category": ["패션", "예술"]
+        },
         "dDay": -29,
         "period": "2025-06-01 ~ 2025-06-25"
       },
@@ -390,6 +398,10 @@ content\[] 내 팝업 객체
           "region3depthName": "",
           "longitude": 127.423084873712,
           "latitude": 37.0789561558879
+        },
+        "searchTags": {
+           "type": "체험형",
+           "category": ["패션", "예술"]
         },
         "dDay": -29,
         "period": "2025-06-01 ~ 2025-06-25"
