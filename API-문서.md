@@ -616,3 +616,98 @@ public ApiResponse<MeResponse> getMe(@AuthenticationPrincipal UserPrincipal prin
 | `relatedResource`  | `Object` | 알림과 관련된 리소스 정보. 프론트엔드는 이 정보를 조합하여 이동 경로를 생성합니다. |
 | `relatedResource.type` | `String` | 리소스의 종류 (예: `POPUP`, `WAITING`, `MY_VISIT_HISTORY`) 참고 : [알림 정책 문서](https://www.notion.so/22d62a893ac580a392f3dbe25ba876a0?source=copy_link#af7762298357422d8c44d183da91845b) |
 | `relatedResource.id` | `Number` | 리소스의 고유 식별자. `id`가 필요 없는 경우 `null`일 수 있습니다. (예: 내 방문 내역 목록) |
+
+기존 문서 양식을 참고하여 알림 읽기, 삭제 API 문서를 작성하겠습니다.
+
+---
+
+### **✅ 2. 알림 읽기**
+
+---
+
+특정 알림을 읽음 상태로 변경하는 API입니다.
+
+-   **엔드포인트:** `PATCH /api/notifications/{notificationId}/read`
+-   **설명:** 지정된 알림을 읽음 상태로 변경하고, 읽은 시간을 기록합니다. 본인의 알림만 읽기 상태로 변경할 수 있습니다.
+-   **인증:** **필요** (액세스 토큰 쿠키)
+-   **경로 파라미터 (Path Parameters):**
+
+| 파라미터        | 타입   | 필수 여부 | 설명                | 예시 |
+| --------------- | ------ | --------- | ------------------- | ---- |
+| `notificationId` | `Long` | 필수      | 읽기 처리할 알림의 고유 식별자 | `500` |
+
+-   **응답 포맷 (Data 객체 내부):**
+
+```json
+{
+  "notificationId": 500,
+  "notificationCode": "ENTER_NOW",
+  "message": "지금 매장으로 입장 부탁드립니다. 즐거운 시간 보내세요!",
+  "createdAt": "2025-06-28T15:30:00",
+  "isRead": true,
+  "relatedResource": {
+    "type": "WAITING",
+    "id": 100
+  }
+}
+```
+
+-   **응답 객체 필드:**
+
+| 필드               | 타입     | 설명                                                                        |
+| ------------------ | -------- | --------------------------------------------------------------------------- |
+| `notificationId`   | `Number` | 알림의 고유 식별자                                                          |
+| `notificationCode` | `String` | 알림 종류를 식별하는 코드 (`WAITING_CONFIRMED`, `ENTER_NOW` 등)            |
+| `message`          | `String` | 알림 메시지 내용                                                            |
+| `createdAt`        | `String` | 알림 생성 시각 (ISO 8601 형식)                                              |
+| `isRead`           | `Boolean`  | 알림 읽음 상태 (읽기 처리 후 항상 `true`)                                   |
+| `relatedResource`  | `Object` | 알림과 관련된 리소스 정보                                                   |
+| `relatedResource.type` | `String` | 리소스의 종류 (예: `POPUP`, `WAITING`, `MY_VISIT_HISTORY`)               |
+| `relatedResource.id` | `Number` | 리소스의 고유 식별자. `id`가 필요 없는 경우 `null`일 수 있습니다.            |
+
+-   **에러 응답:**
+    - `404 Not Found`: 존재하지 않는 알림
+    - `403 Forbidden`: 다른 회원의 알림에 접근 시도
+    - `401 Unauthorized`: 인증되지 않은 사용자
+
+---
+
+### **✅ 3. 알림 삭제**
+
+---
+
+특정 알림을 삭제하는 API입니다.
+
+-   **엔드포인트:** `DELETE /api/notifications/{notificationId}`
+-   **설명:** 지정된 알림을 완전히 삭제합니다. 본인의 알림만 삭제할 수 있으며, 삭제된 알림은 복구할 수 없습니다.
+-   **인증:** **필요** (액세스 토큰 쿠키)
+-   **경로 파라미터 (Path Parameters):**
+
+| 파라미터        | 타입   | 필수 여부 | 설명                | 예시 |
+| --------------- | ------ | --------- | ------------------- | ---- |
+| `notificationId` | `Long` | 필수      | 삭제할 알림의 고유 식별자 | `500` |
+
+-   **응답 포맷:**
+
+```json
+{
+  "message": "알림 삭제 성공",
+  "data": null
+}
+```
+
+-   **응답 설명:**
+    - 성공적으로 삭제된 경우 `data` 필드는 `null`을 반환합니다.
+    - `message` 필드에 성공 메시지가 포함됩니다.
+
+-   **에러 응답:**
+    - `404 Not Found`: 존재하지 않는 알림
+    - `403 Forbidden`: 다른 회원의 알림에 접근 시도
+    - `401 Unauthorized`: 인증되지 않은 사용자
+
+---
+
+### **🔒 공통 보안 정책**
+
+-   **본인 소유 검증**: 모든 알림 관련 API는 요청자가 해당 알림의 소유자인지 검증합니다.
+-   **JWT 인증**: 모든 요청에 유효한 JWT 액세스 토큰이 필요합니다.
