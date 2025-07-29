@@ -495,8 +495,23 @@ public ApiResponse<MeResponse> getMe(@AuthenticationPrincipal UserPrincipal prin
     ```
     /login/fail?reason={token_exchange_failed | server_error}
     ```
+### ✅ 2. 내 정보 조회
 
-### **2. 로그아웃**
+현재 로그인된 사용자의 정보를 조회하는 API입니다.
+
+*   **엔드포인트:** `GET /api/auth/me`
+*   **설명:** 현재 로그인된 사용자의 이메일과 닉네임 정보를 반환합니다.
+*   **인증:** **필요**
+*   **응답 포맷 (Data 객체 내부):**
+
+```json
+{
+  "email": "user@example.com",
+  "nickname": "사용자닉네임"
+}
+```
+
+### ✅ **3. 로그아웃**
 
 ---
 
