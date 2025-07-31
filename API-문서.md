@@ -621,7 +621,7 @@ public ApiResponse<MeResponse> getMe(@AuthenticationPrincipal UserPrincipal prin
 
 ---
 
-### ** 2. 알림 읽기**
+### ** ✅ 2. 알림 읽기**
 
 ---
 
@@ -672,7 +672,7 @@ public ApiResponse<MeResponse> getMe(@AuthenticationPrincipal UserPrincipal prin
 
 ---
 
-### ** 3. 알림 삭제**
+### ** ✅ 3. 알림 삭제**
 
 ---
 
