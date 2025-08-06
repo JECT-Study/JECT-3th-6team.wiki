@@ -521,21 +521,16 @@ public ApiResponse<MeResponse> getMe(@AuthenticationPrincipal UserPrincipal prin
 - **요청 바디:** 없음
 - **응답 포맷:** `message`에 성공 메시지를 담고 `data`는 비어있습니다.
 
-### **3. 회원 탈퇴**
+### ✅**4. 회원 탈퇴**
 
 ---
 
 사용자가 계정을 탈퇴하는 API입니다.
 
-- **엔드포인트:** `POST /api/auth/withdraw`
-- **설명:** 사용자가 계정을 영구적으로 삭제합니다. 탈퇴 시 수집될 수 있는 탈퇴 사유를 포함합니다.
+- **엔드포인트:** `POST /api/auth/me`
+- **설명:** 사용자가 계정을 영구적으로 삭제합니다.
 - **인증:** **필요**
-- **요청 바디 (Request Body):**
-
-| 필드 | 타입 | 필수 여부 | 설명 | 예시 |
-| --- | --- | --- | --- | --- |
-| `reason` | `String` | 필수 | 탈퇴 사유 (사전 정의된 선택지) | `"개인 정보 유출 우려"` |
-| `detail` | `String` | 선택 | 상세 탈퇴 사유 (자유 입력) | `"최근 개인 정보 유출 사례가 많아 불안합니다."` |
+- **요청 바디 (Request Body):** 없음
 - **응답 포맷:** `message`에 성공 메시지를 담고 `data`는 비어있습니다.
 
 ## **알림 (Notification)**
