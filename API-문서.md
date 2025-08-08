@@ -279,7 +279,7 @@ content\[] 내 팝업 객체
 {
   "name": "이윤재",
   "peopleCount": 3,
-  "email": "lk3532@naver.com"
+  "contactEmail": "lk3532@naver.com"
 }
 ```
 
@@ -287,7 +287,7 @@ content\[] 내 팝업 객체
 |:--------------|:----------|:------|:-----------|:---------------------|
 | `name`        | `String`  | 필수    | 대기자 이름     | `"이윤재"`              |
 | `peopleCount` | `Integer` | 필수    | 대기 인원수     | `3`                  |
-| `email`       | `String`  | 필수    | 대기자 연락 이메일 | `"lk3532@naver.com"` |
+| `contactEmail`       | `String`  | 필수    | 대기자 연락 이메일 | `"lk3532@naver.com"` |
 
 - **응답 포맷 (Data 객체 내부):**
 
